@@ -9,10 +9,11 @@ use std::env::{self};
 
 use crate::{
     colors::TerminalColors,
-    hardware::{CPUInfo, GPUInfo, MemoryInfo, get_hardware_info},
+    hardware::{CPUInfo, GPUInfo, MemoryInfo, NPUInfo, get_hardware_info},
     network::NetworkInterfaceInfo,
     shell::get_shell,
 };
+
 fn main() {
     let args: Vec<String> = env::args().skip(1).collect::<Vec<String>>();
     let mut verbose = false;
@@ -86,6 +87,10 @@ fn main() {
     print_cpu_info(&hardware_info.cpu_info, verbose);
 
     print_gpu_info(&hardware_info.gpus_info);
+
+    if let Some(npu_info) = &hardware_info.npu_info {
+        print_npu_info(&npu_info);
+    }
 
     print_memory_info(hardware_info.memory_info);
 
@@ -236,6 +241,15 @@ fn print_cpu_info(cpu_info: &CPUInfo, verbose: bool) {
     } else {
         colors::print_color(TerminalColors::BoldRed, " [-Turbo]");
     }
+
+    println!("");
+}
+
+fn print_npu_info(npu_info: &NPUInfo) {
+    let npu_name = npu_info.npu_name.clone();
+    colors::print_color(&TerminalColors::BoldGreen, "NPU: ");
+
+    colors::print_color(&TerminalColors::White, npu_name);
 
     println!("");
 }
