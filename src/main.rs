@@ -42,6 +42,9 @@ fn main() {
     colors::print_color(&TerminalColors::BoldRed, "Terminal: ");
     colors::println_color(&TerminalColors::White, terminal);
 
+    colors::print_color(&TerminalColors::BoldGreen, "Home: ");
+    colors::println_color(&TerminalColors::White, shell::get_home_dir());
+
     print_package_info(&wrapped_pkg_info, &wrapped_flatpak_info, &wrapped_snap_info);
 
     colors::print_color(&TerminalColors::BoldGreen, "DE: ");

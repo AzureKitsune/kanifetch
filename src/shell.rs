@@ -58,3 +58,23 @@ pub fn get_shell() -> String {
         _ => shell.trim().to_string(),
     }
 }
+
+pub fn get_home_dir() -> String {
+    let user = std::env!("USER");
+
+    let getent_output = String::from_utf8(
+        std::process::Command::new("getent")
+            .arg("passwd")
+            .arg(user)
+            .output()
+            .expect("Unknown")
+            .stdout,
+    )
+    .expect("Unable to read shell version output.");
+
+    let output_split: Vec<&str> = getent_output.split(':').collect();
+    return output_split
+        .get(5)
+        .expect("Unable to get home directory.")
+        .to_string();
+}
