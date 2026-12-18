@@ -246,28 +246,22 @@ fn print_package_info(
     wrapped_snap_info: &Result<usize, &str>,
 ) {
     if let Ok(pkg_info) = wrapped_pkg_info {
-        let flatpak_pkg_count = match wrapped_flatpak_info {
-            Ok(flatpak_pkg_count) => flatpak_pkg_count,
-            Err(_) => &0,
-        };
+        let flatpak_pkg_count = wrapped_flatpak_info.unwrap_or_default();
 
-        let snap_pkg_count = match wrapped_snap_info {
-            Ok(snap_pkg_count) => snap_pkg_count,
-            Err(_) => &0,
-        };
+        let snap_pkg_count = wrapped_snap_info.unwrap_or_default();
 
         colors::print_color(TerminalColors::BoldBlue, "Packages: ");
         colors::print_color(TerminalColors::BoldPurple, pkg_info.pkg_mgr_name.clone());
         colors::print_color(TerminalColors::White, format!(" ({})", pkg_info.pkg_count));
 
-        if flatpak_pkg_count > &0 {
+        if flatpak_pkg_count > 0 {
             print!(", ");
             colors::print_color(TerminalColors::BoldCyan, "flatpak");
 
             colors::print_color(TerminalColors::White, format!(" ({})", flatpak_pkg_count));
         }
 
-        if snap_pkg_count > &0 {
+        if snap_pkg_count > 0 {
             print!(", ");
             colors::print_color(TerminalColors::BoldCyan, "snap");
 
