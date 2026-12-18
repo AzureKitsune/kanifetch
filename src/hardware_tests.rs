@@ -1,7 +1,7 @@
 use super::*; // Gives access to private functions from parent
 
 #[cfg(test)]
-pub fn mock_fetch_cpu_info() -> Result<String, std::io::Error> {
+pub(crate) fn mock_fetch_cpu_info() -> Result<String, std::io::Error> {
     return Ok(String::from(
         "model name      : Intel(R) Core(TM) Ultra 9 285H
          vendor_id       : GenuineIntel

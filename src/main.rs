@@ -5,12 +5,11 @@ mod network;
 mod pkg;
 mod shell;
 
-use colors::TerminalColors;
-use shell::get_shell;
-
 use crate::{
+    colors::TerminalColors,
     hardware::{CPUInfo, GPUInfo, MemoryInfo, get_hardware_info},
     network::NetworkInterfaceInfo,
+    shell::get_shell,
 };
 fn main() {
     let os_name = read_os_name();

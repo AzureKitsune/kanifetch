@@ -5,29 +5,26 @@ use which::which;
 #[path = "hardware_tests.rs"]
 mod tests;
 
+#[cfg(test)]
+use crate::hardware::tests::{
+    mock_fetch_cpu_boost as fetch_cpu_boost, mock_fetch_cpu_info as fetch_cpu_info,
+    mock_fetch_smt_info as fetch_smt_info,
+};
+
 #[cfg(not(test))]
 fn fetch_cpu_info() -> Result<String, std::io::Error> {
     return std::fs::read_to_string("/proc/cpuinfo");
 }
-
-#[cfg(test)]
-use tests::mock_fetch_cpu_info as fetch_cpu_info;
 
 #[cfg(not(test))]
 fn fetch_smt_info() -> Result<String, std::io::Error> {
     return std::fs::read_to_string("/sys/devices/system/cpu/smt/active");
 }
 
-#[cfg(test)]
-use tests::mock_fetch_smt_info as fetch_smt_info;
-
 #[cfg(not(test))]
 fn fetch_cpu_boost() -> Result<String, std::io::Error> {
     return std::fs::read_to_string("/sys/devices/system/cpu/cpufreq/boost");
 }
-
-#[cfg(test)]
-use tests::mock_fetch_cpu_boost as fetch_cpu_boost;
 
 #[allow(unused)]
 #[derive(PartialEq, Eq, Debug)]
