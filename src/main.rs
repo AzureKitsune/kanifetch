@@ -199,7 +199,13 @@ fn print_cpu_info(cpu_info: &CPUInfo) {
         ),
     );
 
-    colors::print_color(&TerminalColors::White, colorized_cpu_name);
+    colors::print_color(
+        &TerminalColors::White,
+        format!(
+            "{} ({} cores / {} threads)",
+            colorized_cpu_name, &cpu_info.core_count, &cpu_info.thread_count
+        ),
+    );
 
     if cpu_info.is_smt_enabled {
         colors::print_color(&TerminalColors::BoldGreen, " [+SMT]");
