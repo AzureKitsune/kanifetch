@@ -22,7 +22,7 @@ fn main() {
     let wrapped_flatpak_info = pkg::get_installed_flatpaks();
     let wrapped_snap_info = pkg::get_installed_snaps();
     let desktop_env = desktop_env::get_desktop_env();
-    let net_info = network::get_ipv4_info();
+    let net_info = network::get_network_adapters();
     let hardware_info = get_hardware_info();
 
     print_header();

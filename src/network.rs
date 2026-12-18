@@ -4,7 +4,7 @@ pub struct NetworkInterfaceInfo {
     pub address_type: String,
 }
 
-pub fn get_ipv4_info() -> Result<Vec<NetworkInterfaceInfo>, &'static str> {
+pub fn get_network_adapters() -> Result<Vec<NetworkInterfaceInfo>, &'static str> {
     let wrapped_ip_output = std::process::Command::new("ip")
         .arg("--oneline")
         .arg("address")
@@ -22,7 +22,7 @@ pub fn get_ipv4_info() -> Result<Vec<NetworkInterfaceInfo>, &'static str> {
             let mut ip_list: Vec<NetworkInterfaceInfo> = Vec::new();
 
             for line in network_info.split_terminator("\n") {
-                if line.contains("inet") && !line.contains("inet6") {
+                if line.contains("inet") || line.contains("inet6") {
                     let fields: Vec<&str> = line.split_whitespace().collect();
                     let ifname = fields
                         .get(1)
@@ -38,7 +38,7 @@ pub fn get_ipv4_info() -> Result<Vec<NetworkInterfaceInfo>, &'static str> {
                         .expect("Unable to get network interface address.")
                         .to_string();
 
-                    if ifname == "lo" || protocol != "inet" {
+                    if ifname == "lo" || (protocol != "inet" && protocol != "inet6") {
                         continue;
                     }
 
