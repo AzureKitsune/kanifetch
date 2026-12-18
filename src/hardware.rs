@@ -7,11 +7,9 @@ mod tests;
 
 #[cfg(test)]
 use crate::hardware::tests::{
-    mock_fetch_cpu_boost as fetch_cpu_boost, mock_fetch_cpu_info as fetch_cpu_info,
-    mock_fetch_smt_info as fetch_smt_info,
+    mock_fetch_cpu_boost as fetch_cpu_boost, mock_fetch_smt_info as fetch_smt_info,
 };
 
-#[cfg(not(test))]
 fn fetch_cpu_info() -> Result<String, std::io::Error> {
     return std::fs::read_to_string("/proc/cpuinfo");
 }
@@ -129,7 +127,10 @@ pub struct HardwareInfo {
 
 pub fn get_cpu() -> CPUInfo {
     let cpu_info = fetch_cpu_info();
+    return parse_cpu_info(cpu_info);
+}
 
+fn parse_cpu_info(cpu_info: Result<String, std::io::Error>) -> CPUInfo {
     let (cpu_name, core_count, thread_count, vendor) = match cpu_info {
         Err(_e) => ("N/A".to_string(), -1, -1, CPUVendor::Unknown),
         Ok(contents) => {
@@ -221,16 +222,11 @@ pub fn get_cpu() -> CPUInfo {
                     cpu_name.split("with Radeon").collect::<Vec<_>>()
                 }; // Strips igpu name out
 
-                formatted_cpu_name = format!(
-                    "{} ({} cores / {} threads)",
-                    name_split
-                        .get(0)
-                        .expect("Unable to parse cpu name.")
-                        .trim()
-                        .to_string(),
-                    core_count,
-                    thread_count
-                );
+                formatted_cpu_name = name_split
+                    .get(0)
+                    .expect("Unable to parse cpu name.")
+                    .trim()
+                    .to_string();
             } else {
                 formatted_cpu_name = format!(
                     "{} ({} cores / {} threads)",
@@ -238,9 +234,7 @@ pub fn get_cpu() -> CPUInfo {
                 );
             }
         }
-        CPUVendor::Intel => {
-            formatted_cpu_name = cpu_name.replace("(R)", "").replace("(TM)", "");
-        }
+        CPUVendor::Intel => {}
         CPUVendor::Nvidia => {}
         CPUVendor::Qualcomm => {}
         _ => {}
