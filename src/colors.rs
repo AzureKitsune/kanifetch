@@ -56,22 +56,22 @@ impl fmt::Display for TerminalColors {
 }
 
 // std::fmt::Display means its convertable to a string?
-pub fn print_color<T: std::fmt::Display>(color: &TerminalColors, msg: T) {
+pub fn print_color<T: std::fmt::Display>(color: TerminalColors, msg: T) {
     print!("{}{}", color.as_str(), msg);
 }
 
-pub fn println_color<T: std::fmt::Display>(color: &TerminalColors, msg: T) {
+pub fn println_color<T: std::fmt::Display>(color: TerminalColors, msg: T) {
     print_color(color, format!("{}\n", msg));
 }
 
-pub fn wrap_color<T: std::fmt::Display>(color: &TerminalColors, msg: T) -> String {
-    wrap_color_with_end(color, msg, &TerminalColors::White)
+pub fn wrap_color<T: std::fmt::Display>(color: TerminalColors, msg: T) -> String {
+    wrap_color_with_end(color, msg, TerminalColors::White)
 }
 
 pub fn wrap_color_with_end<T: std::fmt::Display>(
-    color: &TerminalColors,
+    color: TerminalColors,
     msg: T,
-    end_color: &TerminalColors,
+    end_color: TerminalColors,
 ) -> String {
     format!(
         "{}{}{}",

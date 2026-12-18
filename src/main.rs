@@ -36,43 +36,43 @@ fn main() {
 
     print_header();
 
-    colors::print_color(&TerminalColors::BoldGreen, "OS: ");
-    colors::println_color(&TerminalColors::White, os_name);
+    colors::print_color(TerminalColors::BoldGreen, "OS: ");
+    colors::println_color(TerminalColors::White, os_name);
 
-    colors::print_color(&TerminalColors::BoldRed, "Kernel: ");
-    colors::println_color(&TerminalColors::White, kernel);
+    colors::print_color(TerminalColors::BoldRed, "Kernel: ");
+    colors::println_color(TerminalColors::White, kernel);
 
-    colors::print_color(&TerminalColors::BoldCyan, "Uptime: ");
-    colors::println_color(&TerminalColors::White, uptime);
+    colors::print_color(TerminalColors::BoldCyan, "Uptime: ");
+    colors::println_color(TerminalColors::White, uptime);
 
-    colors::print_color(&TerminalColors::BoldBlue, "Shell: ");
-    colors::println_color(&TerminalColors::White, shell_name);
+    colors::print_color(TerminalColors::BoldBlue, "Shell: ");
+    colors::println_color(TerminalColors::White, shell_name);
 
-    colors::print_color(&TerminalColors::BoldRed, "Terminal: ");
-    colors::println_color(&TerminalColors::White, terminal);
+    colors::print_color(TerminalColors::BoldRed, "Terminal: ");
+    colors::println_color(TerminalColors::White, terminal);
 
-    colors::print_color(&TerminalColors::BoldGreen, "Home: ");
-    colors::println_color(&TerminalColors::White, shell::get_home_dir());
+    colors::print_color(TerminalColors::BoldGreen, "Home: ");
+    colors::println_color(TerminalColors::White, shell::get_home_dir());
 
     print_package_info(&wrapped_pkg_info, &wrapped_flatpak_info, &wrapped_snap_info);
 
-    colors::print_color(&TerminalColors::BoldGreen, "DE: ");
+    colors::print_color(TerminalColors::BoldGreen, "DE: ");
     colors::println_color(
-        &TerminalColors::White,
+        TerminalColors::White,
         format!(
             "{} ({})",
             desktop_env.desktop_env, desktop_env.desktop_env_version
         ),
     );
-    colors::print_color(&TerminalColors::BoldCyan, "WM: ");
+    colors::print_color(TerminalColors::BoldCyan, "WM: ");
     let colorized_session_type = match desktop_env.session_type.as_str() {
-        "wayland" => colors::wrap_color(&TerminalColors::BoldBlue, format!("[{}]", "Wayland")),
-        "x11" => colors::wrap_color(&TerminalColors::BoldGreen, format!("[{}]", "X11")),
-        "tty" => colors::wrap_color(&TerminalColors::BoldPurple, format!("[{}]", "TTY")),
+        "wayland" => colors::wrap_color(TerminalColors::BoldBlue, format!("[{}]", "Wayland")),
+        "x11" => colors::wrap_color(TerminalColors::BoldGreen, format!("[{}]", "X11")),
+        "tty" => colors::wrap_color(TerminalColors::BoldPurple, format!("[{}]", "TTY")),
         _ => format!("[{}]", desktop_env.session_type.as_str().to_string()),
     };
     colors::println_color(
-        &TerminalColors::White,
+        TerminalColors::White,
         format!(
             "{} ({}) {}",
             desktop_env.window_manager, desktop_env.window_manager_version, colorized_session_type
@@ -91,8 +91,8 @@ fn main() {
 
     if let Some(mount_info) = &hardware_info.mount_info {
         for mount in mount_info {
-            colors::print_color(&TerminalColors::BoldRed, "Disk: ");
-            colors::println_color(&TerminalColors::White, mount.mount_point.clone());
+            colors::print_color(TerminalColors::BoldRed, "Disk: ");
+            colors::println_color(TerminalColors::White, mount.mount_point.clone());
         }
     }
 }
@@ -116,14 +116,14 @@ fn print_network_info(net_info_list: Vec<NetworkInterfaceInfo>, verbose: bool) {
             continue;
         }
 
-        colors::print_color(&TerminalColors::BoldPurple, "IP: ");
+        colors::print_color(TerminalColors::BoldPurple, "IP: ");
         colors::println_color(
-            &TerminalColors::White,
+            TerminalColors::White,
             format!(
                 "{} {}",
-                colors::wrap_color(&TerminalColors::White, &nic.address),
+                colors::wrap_color(TerminalColors::White, &nic.address),
                 colors::wrap_color(
-                    &TerminalColors::BoldGreen,
+                    TerminalColors::BoldGreen,
                     format!("[{}/{}]", nic.name, nic.address_type)
                 )
             ),
@@ -132,23 +132,23 @@ fn print_network_info(net_info_list: Vec<NetworkInterfaceInfo>, verbose: bool) {
 }
 
 fn print_memory_info(memory_info: MemoryInfo) {
-    colors::print_color(&TerminalColors::BoldBlue, "Memory: ");
+    colors::print_color(TerminalColors::BoldBlue, "Memory: ");
 
     let formatted_used_mem = format_memory_amount(memory_info.used_mem);
     let formatted_total_mem = format_memory_amount(memory_info.total_mem);
 
     colors::println_color(
-        &TerminalColors::White,
+        TerminalColors::White,
         format!("{} / {}", formatted_used_mem, formatted_total_mem),
     );
 
-    colors::print_color(&TerminalColors::BoldRed, "Swap: ");
+    colors::print_color(TerminalColors::BoldRed, "Swap: ");
 
     let formatted_used_swap = format_memory_amount(memory_info.used_swap);
     let formatted_total_swap = format_memory_amount(memory_info.total_swap);
 
     colors::println_color(
-        &TerminalColors::White,
+        TerminalColors::White,
         format!("{} / {}", formatted_used_swap, formatted_total_swap),
     );
 }
@@ -158,25 +158,25 @@ fn print_gpu_info(gpus_info: &Option<Vec<GPUInfo>>) {
         for gpu in gpus {
             let gpu_name = &gpu.gpu_name;
             let vendor_color = match gpu.gpu_vendor {
-                hardware::GPUVendor::AMD => &TerminalColors::BoldRed,
-                hardware::GPUVendor::Intel => &TerminalColors::BoldBlue,
-                hardware::GPUVendor::Nvidia => &TerminalColors::BoldGreen,
-                _ => &TerminalColors::White,
+                hardware::GPUVendor::AMD => TerminalColors::BoldRed,
+                hardware::GPUVendor::Intel => TerminalColors::BoldBlue,
+                hardware::GPUVendor::Nvidia => TerminalColors::BoldGreen,
+                _ => TerminalColors::White,
             };
 
             let colorized_gpu_name = gpu_name.replace(
                 gpu.gpu_vendor.to_str(),
                 &colors::wrap_color_with_end(
-                    &vendor_color,
+                    vendor_color,
                     &gpu.gpu_vendor.to_str(),
-                    &TerminalColors::White,
+                    TerminalColors::White,
                 ),
             );
 
-            colors::print_color(&TerminalColors::BoldPurple, "GPU: ");
-            colors::print_color(&TerminalColors::White, colorized_gpu_name);
+            colors::print_color(TerminalColors::BoldPurple, "GPU: ");
+            colors::print_color(TerminalColors::White, colorized_gpu_name);
             colors::print_color(
-                &TerminalColors::BoldCyan,
+                TerminalColors::BoldCyan,
                 if gpu.is_discrete {
                     " [Discrete]"
                 } else {
@@ -185,7 +185,7 @@ fn print_gpu_info(gpus_info: &Option<Vec<GPUInfo>>) {
             );
 
             if let Some(vram) = &gpu.vram {
-                colors::print_color(&TerminalColors::BoldCyan, format!(" [VRAM: {}]", vram));
+                colors::print_color(TerminalColors::BoldCyan, format!(" [VRAM: {}]", vram));
             }
 
             println!("");
@@ -195,26 +195,26 @@ fn print_gpu_info(gpus_info: &Option<Vec<GPUInfo>>) {
 
 fn print_cpu_info(cpu_info: &CPUInfo, verbose: bool) {
     let cpu_name = cpu_info.cpu_name.clone();
-    colors::print_color(&TerminalColors::BoldCyan, "CPU: ");
+    colors::print_color(TerminalColors::BoldCyan, "CPU: ");
 
     let vendor_color = match cpu_info.vendor {
-        hardware::CPUVendor::AMD => &TerminalColors::BoldRed,
-        hardware::CPUVendor::Intel => &TerminalColors::BoldBlue,
-        hardware::CPUVendor::Nvidia => &TerminalColors::BoldGreen,
-        _ => &TerminalColors::White,
+        hardware::CPUVendor::AMD => TerminalColors::BoldRed,
+        hardware::CPUVendor::Intel => TerminalColors::BoldBlue,
+        hardware::CPUVendor::Nvidia => TerminalColors::BoldGreen,
+        _ => TerminalColors::White,
     };
 
     let colorized_cpu_name = cpu_name.replace(
         &cpu_info.vendor.to_str(),
         &colors::wrap_color_with_end(
-            &vendor_color,
+            vendor_color,
             cpu_info.vendor.to_str(),
-            &TerminalColors::White,
+            TerminalColors::White,
         ),
     );
 
     colors::print_color(
-        &TerminalColors::White,
+        TerminalColors::White,
         if verbose {
             format!(
                 "{} ({} cores / {} threads)",
@@ -226,15 +226,15 @@ fn print_cpu_info(cpu_info: &CPUInfo, verbose: bool) {
     );
 
     if cpu_info.is_smt_enabled {
-        colors::print_color(&TerminalColors::BoldGreen, " [+SMT]");
+        colors::print_color(TerminalColors::BoldGreen, " [+SMT]");
     } else {
-        colors::print_color(&TerminalColors::BoldRed, " [-SMT]");
+        colors::print_color(TerminalColors::BoldRed, " [-SMT]");
     }
 
     if cpu_info.is_turbo_boost_enabled {
-        colors::print_color(&TerminalColors::BoldGreen, " [+Turbo]");
+        colors::print_color(TerminalColors::BoldGreen, " [+Turbo]");
     } else {
-        colors::print_color(&TerminalColors::BoldRed, " [-Turbo]");
+        colors::print_color(TerminalColors::BoldRed, " [-Turbo]");
     }
 
     println!("");
@@ -256,22 +256,22 @@ fn print_package_info(
             Err(_) => &0,
         };
 
-        colors::print_color(&TerminalColors::BoldBlue, "Packages: ");
-        colors::print_color(&TerminalColors::BoldPurple, pkg_info.pkg_mgr_name.clone());
-        colors::print_color(&TerminalColors::White, format!(" ({})", pkg_info.pkg_count));
+        colors::print_color(TerminalColors::BoldBlue, "Packages: ");
+        colors::print_color(TerminalColors::BoldPurple, pkg_info.pkg_mgr_name.clone());
+        colors::print_color(TerminalColors::White, format!(" ({})", pkg_info.pkg_count));
 
         if flatpak_pkg_count > &0 {
             print!(", ");
-            colors::print_color(&TerminalColors::BoldCyan, "flatpak");
+            colors::print_color(TerminalColors::BoldCyan, "flatpak");
 
-            colors::print_color(&TerminalColors::White, format!(" ({})", flatpak_pkg_count));
+            colors::print_color(TerminalColors::White, format!(" ({})", flatpak_pkg_count));
         }
 
         if snap_pkg_count > &0 {
             print!(", ");
-            colors::print_color(&TerminalColors::BoldCyan, "snap");
+            colors::print_color(TerminalColors::BoldCyan, "snap");
 
-            colors::print_color(&TerminalColors::White, format!(" ({})", snap_pkg_count));
+            colors::print_color(TerminalColors::White, format!(" ({})", snap_pkg_count));
         }
 
         println!("");
@@ -291,8 +291,8 @@ fn print_header() {
     let header = format!("{}@{}", user, read_host_name());
     let header_sep = make_separator(header.len());
 
-    colors::println_color(&TerminalColors::BoldBlue, header);
-    colors::println_color(&TerminalColors::White, header_sep);
+    colors::println_color(TerminalColors::BoldBlue, header);
+    colors::println_color(TerminalColors::White, header_sep);
 }
 
 fn read_host_name() -> String {
