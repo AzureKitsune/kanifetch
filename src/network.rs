@@ -1,7 +1,7 @@
 pub struct NetworkInterfaceInfo {
     pub name: String,
     pub address: String,
-    pub address_type: String,
+    pub address_type: String, // TODO make enum
 }
 
 pub fn get_network_adapters() -> Result<Vec<NetworkInterfaceInfo>, &'static str> {

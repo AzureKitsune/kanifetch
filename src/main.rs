@@ -5,6 +5,8 @@ mod network;
 mod pkg;
 mod shell;
 
+use std::env::{self};
+
 use crate::{
     colors::TerminalColors,
     hardware::{CPUInfo, GPUInfo, MemoryInfo, get_hardware_info},
@@ -12,6 +14,14 @@ use crate::{
     shell::get_shell,
 };
 fn main() {
+    let args: Vec<String> = env::args().skip(1).collect::<Vec<String>>();
+    let mut verbose = false;
+    for arg in args {
+        if arg.to_lowercase() == "-v" {
+            verbose = true;
+        }
+    }
+
     let os_name = read_os_name();
     let kernel = read_kernel();
     let uptime = read_uptime();
@@ -70,10 +80,10 @@ fn main() {
     );
 
     if let Ok(unwrapped_net_info) = net_info {
-        print_network_info(unwrapped_net_info);
+        print_network_info(unwrapped_net_info, verbose);
     }
 
-    print_cpu_info(&hardware_info.cpu_info);
+    print_cpu_info(&hardware_info.cpu_info, verbose);
 
     print_gpu_info(&hardware_info.gpus_info);
 
@@ -100,8 +110,12 @@ fn format_memory_amount(memory: usize) -> String {
     }
 }
 
-fn print_network_info(net_info_list: Vec<NetworkInterfaceInfo>) {
+fn print_network_info(net_info_list: Vec<NetworkInterfaceInfo>, verbose: bool) {
     for nic in net_info_list {
+        if nic.address_type == "inet6" && !verbose {
+            continue;
+        }
+
         colors::print_color(&TerminalColors::BoldPurple, "IP: ");
         colors::println_color(
             &TerminalColors::White,
@@ -179,7 +193,7 @@ fn print_gpu_info(gpus_info: &Option<Vec<GPUInfo>>) {
     }
 }
 
-fn print_cpu_info(cpu_info: &CPUInfo) {
+fn print_cpu_info(cpu_info: &CPUInfo, verbose: bool) {
     let cpu_name = cpu_info.cpu_name.clone();
     colors::print_color(&TerminalColors::BoldCyan, "CPU: ");
 
@@ -201,10 +215,14 @@ fn print_cpu_info(cpu_info: &CPUInfo) {
 
     colors::print_color(
         &TerminalColors::White,
-        format!(
-            "{} ({} cores / {} threads)",
-            colorized_cpu_name, &cpu_info.core_count, &cpu_info.thread_count
-        ),
+        if verbose {
+            format!(
+                "{} ({} cores / {} threads)",
+                colorized_cpu_name, &cpu_info.core_count, &cpu_info.thread_count
+            )
+        } else {
+            colorized_cpu_name
+        },
     );
 
     if cpu_info.is_smt_enabled {
