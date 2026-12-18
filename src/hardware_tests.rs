@@ -51,3 +51,25 @@ fn test_parse_cpu_info_2() {
         }
     );
 }
+
+#[test]
+fn test_parse_cpu_info_3() {
+    assert_eq!(
+        parse_cpu_info(Ok(String::from(
+            "vendor_id     : AuthenticAMD
+             cpu family    : 25
+             model name    : AMD Ryzen 9 5950X 16-Core Processor
+             siblings      : 32
+             cpu cores     : 16
+        ",
+        ))),
+        CPUInfo {
+            cpu_name: "AMD Ryzen 9 5950X".to_string(),
+            core_count: 16,
+            thread_count: 32,
+            vendor: CPUVendor::AMD,
+            is_smt_enabled: mock_fetch_smt_info().unwrap() == "1",
+            is_turbo_boost_enabled: true
+        }
+    );
+}

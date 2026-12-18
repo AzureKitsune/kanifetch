@@ -227,11 +227,15 @@ fn parse_cpu_info(cpu_info: Result<String, std::io::Error>) -> CPUInfo {
                     .expect("Unable to parse cpu name.")
                     .trim()
                     .to_string();
-            } else {
-                formatted_cpu_name = format!(
-                    "{} ({} cores / {} threads)",
-                    cpu_name, core_count, thread_count
-                );
+            } else if cpu_name.contains("-Core Processor") {
+                let name_split = cpu_name.split("-Core Processor").collect::<Vec<_>>();
+                formatted_cpu_name = name_split
+                    .get(0)
+                    .unwrap()
+                    .split(' ')
+                    .take(4)
+                    .collect::<Vec<_>>()
+                    .join(" ");
             }
         }
         CPUVendor::Intel => {}
