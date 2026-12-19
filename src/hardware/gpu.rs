@@ -1,7 +1,12 @@
 use regex::Regex;
 use which::which;
 
+#[cfg(test)]
+#[path = "gpu_tests.rs"]
+mod tests;
+
 #[allow(unused)]
+#[derive(PartialEq, Debug)]
 pub enum GPUVendor {
     AMD,
     Intel,
@@ -38,6 +43,101 @@ pub struct GPUInfo {
     pub vendor: GPUVendor,
     pub is_discrete: bool,
     pub vram: Option<String>,
+}
+
+fn parse_mesa_gpu_glxinfo_output(output: &str) -> Vec<GPUInfo> {
+    let mut detected_gpus: Vec<GPUInfo> = Vec::new();
+    let device_name_info_re = Regex::new(r"(?mus)\(.+?\)").unwrap();
+
+    let render_block_re = Regex::new(r"(?mus)(^|\t*)Extended renderer info.+?Memory info");
+    let re_iter = render_block_re.unwrap();
+    let matches = re_iter.find_iter(output);
+
+    for block_match in matches {
+        let result = block_match.as_str();
+
+        // TODO use regex capture groups
+
+        let all_lines: Vec<_> = result.split_terminator("\n").collect();
+        let mut all_lines_iter = all_lines.iter();
+
+        let device_line = all_lines_iter
+            .find(|&item| item.trim().starts_with("Device"))
+            .expect("Unable to read device name.");
+        let device_name = device_line
+            .trim()
+            .split(":")
+            .collect::<Vec<_>>()
+            .get(1)
+            .expect("Unable to parse device name.")
+            .trim();
+
+        let video_mem_line = all_lines_iter
+            .find(|&item| item.trim().starts_with("Video memory"))
+            .expect("Unable to read video memory.");
+        let video_mem = video_mem_line
+            .trim()
+            .split(":")
+            .collect::<Vec<_>>()
+            .get(1)
+            .expect("Unable to parse video memory.")
+            .trim()
+            .split(" ")
+            .nth(0)
+            .unwrap_or("N/A")
+            .trim();
+
+        let unified_mem_line = all_lines_iter
+            .find(|&item| item.trim().starts_with("Unified memory"))
+            .expect("Unable to read unified memory.");
+        let unified_mem = unified_mem_line
+            .trim()
+            .split(":")
+            .collect::<Vec<_>>()
+            .get(1)
+            .expect("Unable to parse unified memory.")
+            .trim()
+            .split(" ")
+            .nth(0)
+            .unwrap_or("N/A")
+            .trim();
+
+        let is_discrete = match unified_mem {
+            // Assume unified memory = integrated gpu
+            "yes" => false,
+            _ => true,
+        };
+
+        let vendor = if device_name.contains("AMD") || device_name.contains("ATI") {
+            GPUVendor::AMD
+        } else if device_name.contains("Intel") {
+            GPUVendor::Intel
+        } else {
+            GPUVendor::Unknown
+        };
+
+        let formatted_device_name = match vendor {
+            GPUVendor::AMD => device_name_info_re
+                .replace_all(device_name, "")
+                .trim()
+                .to_string(),
+            GPUVendor::Intel => device_name.replace("(R)", ""),
+            _ => device_name.to_string(),
+        };
+
+        // TODO maybe grab fdinfo from "/dev/dri/card1", etc
+        // let f = get_fdinfo("/dev/dri/card1");
+        // println!("{}", f.unwrap().join("\n"));
+
+        detected_gpus.push(GPUInfo {
+            name: formatted_device_name.to_string(),
+            vendor: vendor,
+            is_discrete: is_discrete,
+            vram: Some(video_mem.to_string()),
+        });
+    }
+
+    return detected_gpus;
 }
 
 pub fn get_gpus() -> Vec<GPUInfo> {
@@ -104,93 +204,7 @@ pub fn get_gpus() -> Vec<GPUInfo> {
         )
         .expect("Unable to parse opengl info output.");
 
-        let device_name_info_re = Regex::new(r"(?mus)\(.+?\)").unwrap();
-
-        let render_block_re = Regex::new(r"(?mus)^Extended renderer info.+?Memory info");
-        let re_iter = render_block_re.unwrap();
-        let matches = re_iter.find_iter(&glxinfo_output);
-
-        for block_match in matches {
-            let result = block_match.as_str();
-
-            // TODO use regex capture groups
-
-            let all_lines: Vec<_> = result.split_terminator("\n").collect();
-            let mut all_lines_iter = all_lines.iter();
-
-            let device_line = all_lines_iter
-                .find(|&item| item.trim().starts_with("Device"))
-                .expect("Unable to read device name.");
-            let device_name = device_line
-                .trim()
-                .split(":")
-                .collect::<Vec<_>>()
-                .get(1)
-                .expect("Unable to parse device name.")
-                .trim();
-
-            let video_mem_line = all_lines_iter
-                .find(|&item| item.trim().starts_with("Video memory"))
-                .expect("Unable to read video memory.");
-            let video_mem = video_mem_line
-                .trim()
-                .split(":")
-                .collect::<Vec<_>>()
-                .get(1)
-                .expect("Unable to parse video memory.")
-                .trim()
-                .split(" ")
-                .nth(0)
-                .unwrap_or("N/A")
-                .trim();
-
-            let unified_mem_line = all_lines_iter
-                .find(|&item| item.trim().starts_with("Unified memory"))
-                .expect("Unable to read unified memory.");
-            let unified_mem = unified_mem_line
-                .trim()
-                .split(":")
-                .collect::<Vec<_>>()
-                .get(1)
-                .expect("Unable to parse unified memory.")
-                .trim()
-                .split(" ")
-                .nth(0)
-                .unwrap_or("N/A")
-                .trim();
-
-            let is_discrete = match unified_mem {
-                // Assume unified memory = integrated gpu
-                "yes" => false,
-                _ => true,
-            };
-
-            let vendor = if device_name.contains("AMD") || device_name.contains("ATI") {
-                GPUVendor::AMD
-            } else if device_name.contains("Intel") {
-                GPUVendor::Intel
-            } else {
-                GPUVendor::Unknown
-            };
-
-            let formatted_device_name = match vendor {
-                GPUVendor::AMD => device_name_info_re
-                    .replace_all(device_name, "")
-                    .trim()
-                    .to_string(),
-                GPUVendor::Intel => device_name.replace("(R)", ""),
-                _ => device_name.to_string(),
-            };
-
-            // TODO maybe grab fdinfo from "/dev/dri/card1", etc
-
-            detected_gpus.push(GPUInfo {
-                name: formatted_device_name.to_string(),
-                vendor: vendor,
-                is_discrete: is_discrete,
-                vram: Some(video_mem.to_string()),
-            });
-        }
+        detected_gpus.append(&mut parse_mesa_gpu_glxinfo_output(&glxinfo_output));
     }
 
     return detected_gpus;
