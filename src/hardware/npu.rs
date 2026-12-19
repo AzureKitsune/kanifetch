@@ -1,3 +1,4 @@
+use crate::utils::get_fdinfo;
 use std::fs;
 use std::ops::Add;
 
@@ -36,7 +37,6 @@ mod tests;
 
 #[cfg(test)]
 use crate::hardware::npu::tests::mock_fetch_npu_info as fetch_npu_info;
-use crate::utils::get_fdinfo;
 
 #[cfg(not(test))]
 fn fetch_npu_info() -> Option<Vec<String>> {
@@ -86,6 +86,12 @@ fn parse_lspci_output_for_npu(output: &str, device_id: &str) -> (String, NPUVend
                 .trim()
                 .to_string()
         }
+        NPUVendor::Intel => npu_pci_item
+            .split("Intel Corporation") // Strip out vendor name
+            .nth(1)
+            .unwrap()
+            .trim()
+            .to_string(),
         _ => npu_pci_item.to_string(),
     };
 

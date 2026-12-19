@@ -28,7 +28,7 @@ fn test_parse_npu_lspci_output_intel() {
         "00:0b.0",
     );
 
-    assert_eq!(name, "Intel Corporation Arrow Lake NPU (rev 01)");
+    assert_eq!(name, "Arrow Lake NPU (rev 01)");
     assert_eq!(vendor, NPUVendor::Intel);
 }
 
