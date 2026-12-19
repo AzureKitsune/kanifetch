@@ -144,9 +144,9 @@ impl NPUVendor {
 
 #[allow(unused)]
 pub struct NPUInfo {
-    pub npu_name: String,
-    pub npu_vendor: NPUVendor,
-    pub npu_driver: String,
+    pub name: String,
+    pub vendor: NPUVendor,
+    pub driver: String,
 }
 
 #[allow(unused)]
@@ -665,9 +665,9 @@ pub fn get_npu() -> Option<NPUInfo> {
     };
 
     Some(NPUInfo {
-        npu_name,
-        npu_vendor: vendor,
-        npu_driver: driver.to_string(),
+        name: npu_name,
+        vendor: vendor,
+        driver: driver.to_string(),
     })
 }
 

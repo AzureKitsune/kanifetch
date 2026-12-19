@@ -246,10 +246,10 @@ fn print_cpu_info(cpu_info: &CPUInfo, verbose: bool) {
 }
 
 fn print_npu_info(npu_info: &NPUInfo) {
-    let npu_name = npu_info.npu_name.clone();
+    let npu_name = npu_info.name.clone();
     colors::print_color(TerminalColors::BoldGreen, "NPU: ");
 
-    let vendor_color = match npu_info.npu_vendor {
+    let vendor_color = match npu_info.vendor {
         hardware::NPUVendor::AMD => TerminalColors::BoldRed,
         hardware::NPUVendor::Intel => TerminalColors::BoldBlue,
         hardware::NPUVendor::Nvidia => TerminalColors::BoldGreen,
@@ -260,7 +260,7 @@ fn print_npu_info(npu_info: &NPUInfo) {
         "{} {}",
         &colors::wrap_color_with_end(
             vendor_color,
-            npu_info.npu_vendor.to_str(),
+            npu_info.vendor.to_str(),
             TerminalColors::White,
         ),
         npu_name
@@ -270,7 +270,7 @@ fn print_npu_info(npu_info: &NPUInfo) {
 
     colors::print_color(
         TerminalColors::BoldGreen,
-        format!(" [Driver: {}]", &npu_info.npu_driver),
+        format!(" [Driver: {}]", &npu_info.driver),
     );
 
     println!("");
