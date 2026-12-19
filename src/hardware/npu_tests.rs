@@ -4,17 +4,10 @@ use NPUVendor;
 
 #[cfg(test)]
 pub fn mock_fetch_npu_info() -> Option<Vec<String>> {
-    if !fs::exists("/dev/accel/accel0").is_ok() {
-        return None;
-    }
-
-    let npu_data = get_fdinfo("/dev/accel/accel0");
-
-    if npu_data.is_none() {
-        return None;
-    }
-
-    return npu_data;
+    let mut result: Vec<String> = Vec::new();
+    result.push("drm-driver: amdxdna".to_string());
+    result.push("drm-pdev: 0000:c2:00.1".to_string());
+    return Some(result);
 }
 
 #[test]
