@@ -8,10 +8,9 @@ mod shell;
 use std::env::{self};
 
 use crate::{
-    colors::TerminalColors,
-    hardware::{CPUInfo, GPUInfo, MemoryInfo, NPUInfo, get_hardware_info},
-    network::NetworkInterfaceInfo,
-    shell::get_shell,
+    colors::TerminalColors, hardware::cpu::CPUInfo, hardware::get_hardware_info,
+    hardware::gpu::GPUInfo, hardware::memory::MemoryInfo, hardware::npu::NPUInfo,
+    network::NetworkInterfaceInfo, shell::get_shell,
 };
 
 fn main() {
@@ -163,9 +162,9 @@ fn print_gpu_info(gpus_info: &Option<Vec<GPUInfo>>) {
         for gpu in gpus {
             let gpu_name = &gpu.name;
             let vendor_color = match gpu.vendor {
-                hardware::GPUVendor::AMD => TerminalColors::BoldRed,
-                hardware::GPUVendor::Intel => TerminalColors::BoldBlue,
-                hardware::GPUVendor::Nvidia => TerminalColors::BoldGreen,
+                hardware::gpu::GPUVendor::AMD => TerminalColors::BoldRed,
+                hardware::gpu::GPUVendor::Intel => TerminalColors::BoldBlue,
+                hardware::gpu::GPUVendor::Nvidia => TerminalColors::BoldGreen,
                 _ => TerminalColors::White,
             };
 
@@ -203,9 +202,9 @@ fn print_cpu_info(cpu_info: &CPUInfo, verbose: bool) {
     colors::print_color(TerminalColors::BoldCyan, "CPU: ");
 
     let vendor_color = match cpu_info.vendor {
-        hardware::CPUVendor::AMD => TerminalColors::BoldRed,
-        hardware::CPUVendor::Intel => TerminalColors::BoldBlue,
-        hardware::CPUVendor::Nvidia => TerminalColors::BoldGreen,
+        hardware::cpu::CPUVendor::AMD => TerminalColors::BoldRed,
+        hardware::cpu::CPUVendor::Intel => TerminalColors::BoldBlue,
+        hardware::cpu::CPUVendor::Nvidia => TerminalColors::BoldGreen,
         _ => TerminalColors::White,
     };
 
@@ -250,9 +249,9 @@ fn print_npu_info(npu_info: &NPUInfo) {
     colors::print_color(TerminalColors::BoldGreen, "NPU: ");
 
     let vendor_color = match npu_info.vendor {
-        hardware::NPUVendor::AMD => TerminalColors::BoldRed,
-        hardware::NPUVendor::Intel => TerminalColors::BoldBlue,
-        hardware::NPUVendor::Nvidia => TerminalColors::BoldGreen,
+        hardware::npu::NPUVendor::AMD => TerminalColors::BoldRed,
+        hardware::npu::NPUVendor::Intel => TerminalColors::BoldBlue,
+        hardware::npu::NPUVendor::Nvidia => TerminalColors::BoldGreen,
         _ => TerminalColors::White,
     };
 
