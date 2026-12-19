@@ -4,6 +4,7 @@ mod hardware;
 mod network;
 mod pkg;
 mod shell;
+mod utils;
 
 use std::env::{self};
 

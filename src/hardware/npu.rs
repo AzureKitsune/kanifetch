@@ -1,11 +1,8 @@
 use std::fs;
-use std::fs::File;
-use std::io::BufRead;
-use std::io::BufReader;
 use std::ops::Add;
-use std::os::fd::AsRawFd;
 
 #[allow(unused)]
+#[derive(PartialEq, Debug)]
 pub enum NPUVendor {
     AMD,
     Intel,
@@ -33,13 +30,70 @@ pub struct NPUInfo {
     pub driver: String,
 }
 
-pub fn get_npu() -> Option<NPUInfo> {
+#[cfg(test)]
+#[path = "npu_tests.rs"]
+mod tests;
+
+#[cfg(test)]
+use crate::hardware::npu::tests::mock_fetch_npu_info as fetch_npu_info;
+use crate::utils::get_fdinfo;
+
+#[cfg(not(test))]
+fn fetch_npu_info() -> Option<Vec<String>> {
     if !fs::exists("/dev/accel/accel0").is_ok() {
         return None;
     }
 
     let npu_data = get_fdinfo("/dev/accel/accel0");
 
+    if npu_data.is_none() {
+        return None;
+    }
+
+    return npu_data;
+}
+
+fn parse_lspci_output_for_npu(output: &str, device_id: &str) -> (String, NPUVendor) {
+    let npu_pci_item = output
+        .split("\n")
+        .into_iter()
+        .filter(|&item| item.starts_with(device_id))
+        .next()
+        .expect("Unable to get npu name.")
+        .split(":")
+        .skip(2)
+        .collect::<Vec<&str>>()
+        .join("")
+        .trim()
+        .to_string();
+
+    let vendor = if npu_pci_item.contains("AMD") {
+        NPUVendor::AMD
+    } else if npu_pci_item.contains("Intel") {
+        NPUVendor::Intel
+    } else if npu_pci_item.contains("Nvidia") {
+        NPUVendor::Nvidia
+    } else {
+        NPUVendor::Unknown
+    }; // TODO there is a better way to do this
+
+    let npu_name: String = match vendor {
+        NPUVendor::AMD => {
+            let right_bracket_index = npu_pci_item.find("]").unwrap(); // Finds the "]" in "[AMD]"
+            npu_pci_item
+                .get(right_bracket_index.add(2)..)
+                .unwrap()
+                .trim()
+                .to_string()
+        }
+        _ => npu_pci_item.to_string(),
+    };
+
+    return (npu_name, vendor);
+}
+
+pub fn get_npu() -> Option<NPUInfo> {
+    let npu_data = fetch_npu_info();
     if npu_data.is_none() {
         return None;
     }
@@ -80,65 +134,13 @@ pub fn get_npu() -> Option<NPUInfo> {
             .expect("Unknown")
             .stdout,
     )
-    .expect("Unable to read shell version output.");
+    .expect("Unable to read lspci output.");
 
-    let npu_pci_item = lspci_output
-        .split("\n")
-        .into_iter()
-        .filter(|&item| item.starts_with(device_id.as_str()))
-        .next()
-        .expect("Unable to get npu name.")
-        .split(":")
-        .skip(2)
-        .collect::<Vec<&str>>()
-        .join("")
-        .trim()
-        .to_string();
+    let (npu_name, vendor) = parse_lspci_output_for_npu(&lspci_output, &device_id);
 
-    let vendor = if npu_pci_item.contains("AMD") {
-        NPUVendor::AMD
-    } else if npu_pci_item.contains("Intel") {
-        NPUVendor::Intel
-    } else if npu_pci_item.contains("Nvidia") {
-        NPUVendor::Nvidia
-    } else {
-        NPUVendor::Unknown
-    }; // TODO there is a better way to do this
-
-    let npu_name = match vendor {
-        NPUVendor::AMD => {
-            let right_bracket_index = npu_pci_item.find("]").unwrap(); // Finds the "]" in "[AMD]"
-            npu_pci_item
-                .get(right_bracket_index.add(2)..)
-                .unwrap()
-                .trim()
-                .to_string()
-        }
-        _ => npu_pci_item.to_string(),
-    };
-
-    Some(NPUInfo {
+    return Some(NPUInfo {
         name: npu_name,
         vendor: vendor,
         driver: driver.to_string(),
-    })
-}
-
-fn get_fdinfo(device_path: &str) -> Option<Vec<String>> {
-    match File::open(device_path) {
-        Err(_) => None,
-        Ok(device_file) => {
-            let device_file_fd = device_file.as_raw_fd();
-
-            let fdinfo_file_path = format!("/proc/self/fdinfo/{:?}", device_file_fd);
-            let fdinfo_file =
-                File::open(fdinfo_file_path).expect("Unable to read fdinfo for device");
-
-            let buf = BufReader::new(fdinfo_file);
-
-            let lines = buf.lines().flatten().collect::<Vec<String>>();
-
-            return Some(lines);
-        }
-    }
+    });
 }
