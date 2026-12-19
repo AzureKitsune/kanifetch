@@ -54,7 +54,7 @@ impl CPUVendor {
 #[allow(unused)]
 #[derive(PartialEq, Eq, Debug)]
 pub struct CPUInfo {
-    pub cpu_name: String,
+    pub name: String,
     pub core_count: i32,
     pub thread_count: i32,
     pub vendor: CPUVendor,
@@ -105,8 +105,8 @@ impl GPUVendor {
 
 #[allow(unused)]
 pub struct GPUInfo {
-    pub gpu_name: String,
-    pub gpu_vendor: GPUVendor,
+    pub name: String,
+    pub vendor: GPUVendor,
     pub is_discrete: bool,
     pub vram: Option<String>,
 }
@@ -245,7 +245,7 @@ fn parse_cpu_info(cpu_info: Result<String, std::io::Error>) -> CPUInfo {
     }
 
     return CPUInfo {
-        cpu_name: formatted_cpu_name,
+        name: formatted_cpu_name,
         core_count,
         thread_count,
         vendor,
@@ -313,8 +313,8 @@ pub fn get_gpus() -> Vec<GPUInfo> {
                     };
 
                     detected_gpus.push(GPUInfo {
-                        gpu_name: model.to_string(),
-                        gpu_vendor: GPUVendor::Nvidia,
+                        name: model.to_string(),
+                        vendor: GPUVendor::Nvidia,
                         is_discrete: true, // TODO handle future nvidia igpus
                         vram: vram,
                     });
@@ -413,8 +413,8 @@ pub fn get_gpus() -> Vec<GPUInfo> {
             };
 
             detected_gpus.push(GPUInfo {
-                gpu_name: formatted_device_name.to_string(),
-                gpu_vendor: vendor,
+                name: formatted_device_name.to_string(),
+                vendor: vendor,
                 is_discrete: is_discrete,
                 vram: Some(video_mem.to_string()),
             });

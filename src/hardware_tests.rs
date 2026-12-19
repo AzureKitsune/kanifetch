@@ -21,7 +21,7 @@ fn test_parse_cpu_info_1() {
         ",
         ))),
         CPUInfo {
-            cpu_name: "Intel(R) Core(TM) Ultra 9 285H".to_string(),
+            name: "Intel(R) Core(TM) Ultra 9 285H".to_string(),
             core_count: 16,
             thread_count: 16,
             vendor: CPUVendor::Intel,
@@ -42,7 +42,7 @@ fn test_parse_cpu_info_2() {
         ",
         ))),
         CPUInfo {
-            cpu_name: "AMD Ryzen 7 7840U".to_string(),
+            name: "AMD Ryzen 7 7840U".to_string(),
             core_count: 8,
             thread_count: 16,
             vendor: CPUVendor::AMD,
@@ -64,7 +64,7 @@ fn test_parse_cpu_info_3() {
         ",
         ))),
         CPUInfo {
-            cpu_name: "AMD Ryzen 9 5950X".to_string(),
+            name: "AMD Ryzen 9 5950X".to_string(),
             core_count: 16,
             thread_count: 32,
             vendor: CPUVendor::AMD,

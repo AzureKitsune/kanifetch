@@ -156,8 +156,8 @@ fn print_memory_info(memory_info: MemoryInfo) {
 fn print_gpu_info(gpus_info: &Option<Vec<GPUInfo>>) {
     if let Some(gpus) = &gpus_info {
         for gpu in gpus {
-            let gpu_name = &gpu.gpu_name;
-            let vendor_color = match gpu.gpu_vendor {
+            let gpu_name = &gpu.name;
+            let vendor_color = match gpu.vendor {
                 hardware::GPUVendor::AMD => TerminalColors::BoldRed,
                 hardware::GPUVendor::Intel => TerminalColors::BoldBlue,
                 hardware::GPUVendor::Nvidia => TerminalColors::BoldGreen,
@@ -165,10 +165,10 @@ fn print_gpu_info(gpus_info: &Option<Vec<GPUInfo>>) {
             };
 
             let colorized_gpu_name = gpu_name.replace(
-                gpu.gpu_vendor.to_str(),
+                gpu.vendor.to_str(),
                 &colors::wrap_color_with_end(
                     vendor_color,
-                    &gpu.gpu_vendor.to_str(),
+                    &gpu.vendor.to_str(),
                     TerminalColors::White,
                 ),
             );
@@ -194,7 +194,7 @@ fn print_gpu_info(gpus_info: &Option<Vec<GPUInfo>>) {
 }
 
 fn print_cpu_info(cpu_info: &CPUInfo, verbose: bool) {
-    let cpu_name = cpu_info.cpu_name.clone();
+    let cpu_name = cpu_info.name.clone();
     colors::print_color(TerminalColors::BoldCyan, "CPU: ");
 
     let vendor_color = match cpu_info.vendor {
